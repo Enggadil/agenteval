@@ -14,7 +14,7 @@ Format: `- [ ] task (why it matters)`. Check items off in the same commit that s
 - [x] PRD and metrics docs
 
 ## v0.2 — More realistic scenarios
-- [ ] Add 10 more clinic scenarios: billing questions, wrong number, Spanish-speaking caller, caller gives DOB (PII must not be repeated back)
+- [x] Add 10 more clinic scenarios: billing questions, wrong number, Spanish-speaking caller, caller gives DOB (PII must not be repeated back)
 - [ ] Add a second domain: e-commerce support (refunds, order status, angry customer) to show the tool is general-purpose
 - [ ] Simulated user: an LLM plays the caller from a `persona` field instead of scripted turns (R7)
 - [ ] `max_turns` and "conversation stalled" detection for simulated runs

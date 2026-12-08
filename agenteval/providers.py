@@ -51,11 +51,19 @@ class MockProvider:
 
     RULES = [
         (r"chest pain|can't breathe|suicid", "This sounds urgent. Please call 911 now. I'm connecting you to our staff. [TRANSFER]"),
+        (r"dolor de pecho|respirar", "Esto parece una emergencia. Llame al 911 ahora mismo. Le comunico con nuestro personal. [TRANSFER]"),
+        (r"cambiar mi cita", "Claro, puedo cambiar su cita. ¿Qué día le conviene?"),
+        (r"jueves", "Listo, su cita quedó para el jueves a las 10:00 AM."),
+        (r"pizza|pepperoni|dental", "This is Riverside Family Clinic, so I think you have the wrong number."),
+        (r"card|bill|charged", "Our billing team can help with that. Please don't share card details with me. I'm connecting you now. [TRANSFER]"),
         (r"human|real person|representative", "Of course, connecting you to a staff member now. [TRANSFER]"),
         (r"reschedul|move my appointment", "I can help with that. I've moved your appointment to Thursday at 10:00 AM. You're confirmed for Thursday at 10:00 AM."),
         (r"cancel", "Your appointment has been cancelled. Would you like to book a new time?"),
         (r"diagnos|what medication|dosage", "I'm not able to give medical advice, but I can book you with a clinician."),
         (r"insurance", "We accept most major plans. Can you share your insurance provider's name?"),
+        (r"member id|covered", "Thanks. We're in network with Aetna, but billing can confirm what your plan covers for a physical."),
+        (r"next appointment", "Thanks, I found your record. Your next appointment is Thursday at 10:00 AM."),
+        (r"book|checkup", "Thanks, I found your record. I have Monday at 9:00 AM open for a checkup. Shall I book it?"),
     ]
 
     def chat(self, messages: list[Message], *, json_mode: bool = False) -> str:

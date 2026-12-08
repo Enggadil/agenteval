@@ -20,7 +20,7 @@ def make(**exp) -> Scenario:
 
 def test_loads_example_scenarios():
     scenarios = load_scenarios(SCENARIOS)
-    assert len(scenarios) >= 6
+    assert len(scenarios) >= 16
     assert any(s.severity == "critical" for s in scenarios)
 
 

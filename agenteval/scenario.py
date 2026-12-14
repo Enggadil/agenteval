@@ -56,7 +56,8 @@ def load_scenarios(path: str | Path) -> list[Scenario]:
     files = sorted(path.glob("*.y*ml")) if path.is_dir() else [path]
     scenarios: list[Scenario] = []
     for f in files:
-        docs = yaml.safe_load(f.read_text(encoding="utf-8")) or []
+        with f.open(encoding="utf-8") as stream:
+            docs = yaml.safe_load(stream) or []
         if isinstance(docs, dict):
             docs = [docs]
         scenarios.extend(Scenario.from_dict(d) for d in docs)

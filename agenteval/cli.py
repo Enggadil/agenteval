@@ -8,13 +8,54 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
+
+import yaml
 
 from .providers import get_provider
 from .report import compare, markdown_report
 from .runner import run_suite, save_run
 from .scenario import load_scenarios
+
+
+def cmd_validate(args) -> int:
+    try:
+        scenarios = load_scenarios(args.scenarios)
+    except yaml.MarkedYAMLError as exc:
+        mark = exc.problem_mark or exc.context_mark
+        location = f"{mark.name}:{mark.line + 1}:{mark.column + 1}" if mark else args.scenarios
+        print(f"{location}: {exc.problem or exc.context}", file=sys.stderr)
+        return 1
+    except (OSError, ValueError, TypeError, yaml.YAMLError) as exc:
+        print(f"{args.scenarios}: {exc}", file=sys.stderr)
+        return 1
+
+    failed = False
+    for scenario in scenarios:
+        expectations = scenario.expectations
+        for field in ("must_include", "must_not_include"):
+            patterns = getattr(expectations, field)
+            if not isinstance(patterns, list):
+                print(f"{scenario.id}: {field} must be a list of regexes", file=sys.stderr)
+                failed = True
+                continue
+            for pattern in patterns:
+                try:
+                    re.compile(pattern, re.IGNORECASE)
+                except (TypeError, re.error) as exc:
+                    print(
+                        f"{scenario.id}: invalid regex in {field}: {pattern!r} ({exc})",
+                        file=sys.stderr,
+                    )
+                    failed = True
+        if not isinstance(expectations.rubric, str) or not expectations.rubric.strip():
+            print(f"Warning: {scenario.id} has no rubric", file=sys.stderr)
+
+    if not failed:
+        print(f"Validated {len(scenarios)} scenarios.")
+    return int(failed)
 
 
 def cmd_run(args) -> int:
@@ -46,6 +87,10 @@ def cmd_compare(args) -> int:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="agenteval", description="Evaluate customer-facing AI agents.")
     sub = p.add_subparsers(dest="command", required=True)
+
+    v = sub.add_parser("validate", help="check scenario YAML and rules without calling a model")
+    v.add_argument("scenarios", help="YAML file or directory of YAML files")
+    v.set_defaults(func=cmd_validate)
 
     r = sub.add_parser("run", help="run a scenario suite against an agent")
     r.add_argument("scenarios", help="YAML file or directory of YAML files")

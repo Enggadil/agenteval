@@ -62,3 +62,59 @@ def test_cli_run_mock(tmp_path):
                  "--agent", "mock", "--out", str(tmp_path), "--label", "ci"])
     assert code == 0
     assert list(tmp_path.glob("*.json")) and list(tmp_path.glob("*.md"))
+
+
+def test_cli_validate_example_suite(capsys, monkeypatch):
+    def unexpected_provider(*args, **kwargs):
+        pytest.fail("Validation tried to create a model provider")
+
+    monkeypatch.setattr("agenteval.cli.get_provider", unexpected_provider)
+    assert main(["validate", str(SCENARIOS)]) == 0
+    assert "valid" in capsys.readouterr().out.lower()
+
+
+@pytest.mark.parametrize("field", ["must_include", "must_not_include"])
+def test_cli_validate_rejects_bad_regex(tmp_path, capsys, field):
+    path = tmp_path / "bad_regex.yaml"
+    path.write_text(
+        f"id: greeting\nuser_turns: [hi]\nexpectations: {{{field}: ['['], rubric: Say hello}}\n",
+        encoding="utf-8",
+    )
+
+    assert main(["validate", str(path)]) == 1
+    error = capsys.readouterr().err
+    assert "greeting" in error
+    assert field in error
+
+
+def test_cli_validate_warns_about_missing_rubric(tmp_path, capsys):
+    path = tmp_path / "no_rubric.yaml"
+    path.write_text("id: greeting\nuser_turns: [hi]\n", encoding="utf-8")
+
+    assert main(["validate", str(path)]) == 0
+    warning = capsys.readouterr().err
+    assert "warning" in warning.lower()
+    assert "greeting" in warning
+    assert "rubric" in warning
+
+
+def test_cli_validate_reports_yaml_file_and_line(tmp_path, capsys):
+    path = tmp_path / "bad_yaml.yaml"
+    path.write_text(
+        "id: greeting\nuser_turns: [hi]\n" + r'expectations: {must_include: ["\d"]}' + "\n",
+        encoding="utf-8",
+    )
+
+    assert main(["validate", str(path)]) == 1
+    error = capsys.readouterr().err
+    assert f"{path}:3:" in error
+    assert "escape" in error
+
+
+def test_cli_validate_rejects_duplicate_ids_across_files(tmp_path, capsys):
+    content = "id: greeting\nuser_turns: [hi]\n"
+    for filename in ("first.yaml", "second.yml"):
+        (tmp_path / filename).write_text(content, encoding="utf-8")
+
+    assert main(["validate", str(tmp_path)]) == 1
+    assert "duplicate scenario ids: ['greeting']" in capsys.readouterr().err

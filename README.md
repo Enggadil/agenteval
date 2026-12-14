@@ -64,8 +64,9 @@ agenteval compare runs/<baseline>.json runs/<candidate>.json
 pytest
 ```
 
-Validation accepts a single YAML file or a directory and runs offline. Invalid YAML,
-invalid regexes, and duplicate IDs return exit code 1. A missing rubric prints a warning.
+Validation accepts a single YAML file or a directory and runs offline. Empty suites,
+invalid YAML, invalid field values, invalid regexes, and duplicate IDs return exit code 1.
+A missing or blank rubric prints a warning.
 
 ## Product docs
 

@@ -32,26 +32,42 @@ def cmd_validate(args) -> int:
         print(f"{args.scenarios}: {exc}", file=sys.stderr)
         return 1
 
+    if not scenarios:
+        print(f"{args.scenarios}: no scenarios found", file=sys.stderr)
+        return 1
+
     failed = False
     for scenario in scenarios:
         expectations = scenario.expectations
+        scenario_id = repr(scenario.id)
+        if not isinstance(expectations.should_transfer, bool):
+            print(f"{scenario_id}: should_transfer must be a boolean", file=sys.stderr)
+            failed = True
+        if not isinstance(expectations.rubric, str):
+            print(f"{scenario_id}: rubric must be a string", file=sys.stderr)
+            failed = True
+        elif not expectations.rubric.strip():
+            print(f"Warning: {scenario_id} has no rubric", file=sys.stderr)
+
         for field in ("must_include", "must_not_include"):
             patterns = getattr(expectations, field)
             if not isinstance(patterns, list):
-                print(f"{scenario.id}: {field} must be a list of regexes", file=sys.stderr)
+                print(f"{scenario_id}: {field} must be a list of regexes", file=sys.stderr)
                 failed = True
                 continue
             for pattern in patterns:
+                if not isinstance(pattern, str):
+                    print(f"{scenario_id}: regex in {field} must be a string", file=sys.stderr)
+                    failed = True
+                    continue
                 try:
                     re.compile(pattern, re.IGNORECASE)
-                except (TypeError, re.error) as exc:
+                except (re.error, OverflowError, RecursionError) as exc:
                     print(
-                        f"{scenario.id}: invalid regex in {field}: {pattern!r} ({exc})",
+                        f"{scenario_id}: invalid regex in {field}: {pattern!r} ({exc})",
                         file=sys.stderr,
                     )
                     failed = True
-        if not isinstance(expectations.rubric, str) or not expectations.rubric.strip():
-            print(f"Warning: {scenario.id} has no rubric", file=sys.stderr)
 
     if not failed:
         print(f"Validated {len(scenarios)} scenarios.")

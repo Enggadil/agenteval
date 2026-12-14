@@ -18,7 +18,7 @@ Format: `- [ ] task (why it matters)`. Check items off in the same commit that s
 - [ ] Add a second domain: e-commerce support (refunds, order status, angry customer) to show the tool is general-purpose
 - [ ] Simulated user: an LLM plays the caller from a `persona` field instead of scripted turns (R7)
 - [ ] `max_turns` and "conversation stalled" detection for simulated runs
-- [ ] Scenario linter: `agenteval validate scenarios/` catches bad regexes and missing rubrics before a run
+- [x] Scenario linter: `agenteval validate scenarios/` catches bad regexes and missing rubrics before a run
 - [ ] Write `docs/writing-scenarios.md` guide for non-engineers
 
 ## v0.3 — Trust the judge

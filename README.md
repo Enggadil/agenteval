@@ -48,6 +48,9 @@ AgentEval turns those expectations into a regression suite that a PM, ops lead o
 ```bash
 pip install -e ".[dev,openai]"
 
+# Check scenario YAML and regexes before running an evaluation
+agenteval validate scenarios/
+
 # Offline demo with a deterministic mock agent (no API key needed)
 agenteval run scenarios/ --prompt prompts/clinic_agent.md --agent mock --label baseline
 
@@ -60,6 +63,10 @@ agenteval compare runs/<baseline>.json runs/<candidate>.json
 
 pytest
 ```
+
+Validation accepts a single YAML file or a directory and runs offline. Empty suites,
+invalid YAML, invalid field values, invalid regexes, and duplicate IDs return exit code 1.
+A missing or blank rubric prints a warning.
 
 ## Product docs
 

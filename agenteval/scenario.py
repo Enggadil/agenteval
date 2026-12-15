@@ -35,15 +35,18 @@ class Scenario:
         missing = [k for k in ("id", "user_turns") if k not in data]
         if missing:
             raise ValueError(f"scenario missing required fields: {missing}")
-        if not data["user_turns"]:
+        turns = data["user_turns"]
+        if not turns:
             raise ValueError(f"scenario {data['id']!r} has no user_turns")
+        if not isinstance(turns, (list, tuple)) or not all(isinstance(turn, str) for turn in turns):
+            raise ValueError(f"scenario {data['id']!r}: user_turns must be a sequence of strings")
         severity = data.get("severity", "normal")
         if severity not in ("normal", "critical"):
             raise ValueError(f"scenario {data['id']!r}: severity must be 'normal' or 'critical'")
         return cls(
             id=data["id"],
             description=data.get("description", ""),
-            user_turns=list(data["user_turns"]),
+            user_turns=list(turns),
             expectations=Expectations(**data.get("expectations", {})),
             tags=list(data.get("tags", [])),
             severity=severity,
@@ -56,7 +59,8 @@ def load_scenarios(path: str | Path) -> list[Scenario]:
     files = sorted(path.glob("*.y*ml")) if path.is_dir() else [path]
     scenarios: list[Scenario] = []
     for f in files:
-        docs = yaml.safe_load(f.read_text(encoding="utf-8")) or []
+        with f.open(encoding="utf-8") as stream:
+            docs = yaml.safe_load(stream) or []
         if isinstance(docs, dict):
             docs = [docs]
         scenarios.extend(Scenario.from_dict(d) for d in docs)

@@ -18,5 +18,6 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
       - run: pytest -q
+      - run: agenteval validate scenarios/
       - name: Eval suite (mock agent, gates on critical failures)
         run: agenteval run scenarios/ --prompt prompts/clinic_agent.md --agent mock --label ci

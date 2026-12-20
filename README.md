@@ -74,6 +74,7 @@ This repo is built the way I'd run it as a PM:
 
 - [PRD](docs/PRD.md): problem, users, requirements, what's out of scope
 - [Metrics](docs/metrics.md): what we measure and why each number matters to the business
+- [Writing scenarios](docs/writing-scenarios.md): a guide for PMs, ops and QA on writing scenario YAML (fields, rules vs rubric, critical severity, regex and quoting)
 - [Roadmap](ROADMAP.md): what's shipped, what's next, and why in that order
 - [Devlog](DEVLOG.md): daily notes on what I built and learned
 
